@@ -21,3 +21,5 @@ Use arrow keys in the numeric grid to move between cells; Enter moves down. Actu
 ## Public asset audit
 
 The Excel template is generated from scratch using only the orchard identifiers needed by the app. No XML or other assets are copied from the source workbook. The package contains three site sheets, minimal workbook relationships and newly written styles. It contains no support sheets, document properties, shared-string cache, external links, local paths or historical measurements. Each measurement cell starts empty. Tests verify Excel ZIP checksums, XML, entered values, zeros and blank cells.
+
+The Calendar tab combines expected and actual harvest dates, entered cold-storage dates, projected or recorded transfers, and projected or completed PSL assessments. Forecasts use dashed edges and recorded events use solid edges. Navigate by month, select a day for its agenda, filter by site/cultivar/stage, or click an event to open its batch.
