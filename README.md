@@ -8,12 +8,16 @@ Protocol: early cultivars 3 weeks and late cultivars 7 weeks at +0.5°C, then 7 
 
 Upload these files into the root of a GitHub repository. Under **Settings → Pages**, choose **Deploy from a branch**, **main**, **/ (root)** and save. The site URL appears in that panel after deployment.
 
-The site uses only static files. No Python server, build or external scripts are needed. `site-data.js` contains orchard identifiers, protocol definitions and a blanked Excel template. Historical measurements and personal records are not included.
+The site uses only static files. No Python server, build or external scripts are needed. `site-data.js` contains orchard identifiers, protocol definitions and a freshly generated Excel template. Historical measurements and personal records are not included.
 
 ## Records and backups
 
 Records stay in this browser's local storage. They do not sync to GitHub or other devices. Download JSON backups regularly and before clearing browser data. Restore backup accepts backups from the local Python app. Storage periods are always set by the protocol, including when importing older backups.
 
-Excel export preserves the supplied workbook site layout and writes counts, average weights and total weights. The template's old measurement cells and historical support-sheet data are cleared. JSON backups include scheduling information; the Excel download contains measurements.
+Excel export creates a new workbook with KBL, MH and NGD sheets in the required column and tree order, writing counts, average weights and total weights. Original workbook metadata, support sheets and buffer rows are not included. JSON backups include scheduling information; the Excel download contains measurements.
 
 Use arrow keys in the numeric grid to move between cells; Enter moves down. Actual transfer dates determine assessment dates. Planned dates remain forecasts until physical events are recorded.
+
+## Public asset audit
+
+The Excel template is generated from scratch using only the orchard identifiers needed by the app. No XML or other assets are copied from the source workbook. The package contains three site sheets, minimal workbook relationships and newly written styles. It contains no support sheets, document properties, shared-string cache, external links, local paths or historical measurements. Each measurement cell starts empty. Tests verify Excel ZIP checksums, XML, entered values, zeros and blank cells.
