@@ -22,7 +22,7 @@ function setCell(xml,ref,value){
  return xml.replace(pattern,(_,attrs)=>{attrs=attrs.replace(/\s+t="[^"]*"/g,'').replace(/\s*\/$/,'');return value===''?'<c'+attrs+' />':'<c'+attrs+'><v>'+value+'</v></c>'});
 }
 function workbookParts(template,state){
- return Object.entries(template).map(([name,base64])=>{
+ const files=Object.entries(template).map(([name,base64])=>{
   let bytes=bytes64(base64);const match=name.match(/^xl\/worksheets\/sheet([123])\.xml$/);
   if(match){let xml=decoder.decode(bytes);const site=['KBL','MH','NGD'][Number(match[1])-1];
    for(const [id,values] of Object.entries(state.trees)){
@@ -35,6 +35,19 @@ function workbookParts(template,state){
   }
   return [name,bytes];
  });
+ const xmlEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const sheet=(headers,rows)=>'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+[headers,...rows].map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" s="'+(i===0?1:0)+'" t="inlineStr"><is><t>'+xmlEscape(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';
+ const schedules=Object.entries(state.batches||{}).sort().map(([id,row])=>[...id.split(':'),row.plan,row.harvest,row.cold,row.transfer,row.complete]);
+ const extras=[['Harvest schedule',sheet(['Site','Cultivar','Expected harvest','Actual harvest','Cold-storage entry','Transfer to 20 C','Assessment completed'],schedules)],['Export details',sheet(['Item','Value'],[['Exported at',new Date().toISOString()],['Harvest season','2026'],['Pending browser uploads',(state.syncPending||[]).length],['Data','Latest saved counts and average weights. Blank means unrecorded; zero is recorded.'],['Watch uploads','Only counts acknowledged by the cloud can appear here. Check the watch sync status.']])]];
+ const update=(name,find,replacement)=>{const part=files.find(p=>p[0]===name);part[1]=encoder.encode(decoder.decode(part[1]).replace(find,replacement));};
+ extras.forEach(([name,xml],index)=>{
+  const id=index+4;
+  files.push(['xl/worksheets/sheet'+id+'.xml',encoder.encode(xml)]);
+  update('xl/workbook.xml','</sheets>','<sheet name="'+name+'" sheetId="'+id+'" r:id="rIdExtra'+id+'"/></sheets>');
+  update('xl/_rels/workbook.xml.rels','</Relationships>','<Relationship Id="rIdExtra'+id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+id+'.xml"/></Relationships>');
+  update('[Content_Types].xml','</Types>','<Override PartName="/xl/worksheets/sheet'+id+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+ });
+ return files;
 }
 window.orchardExcelParts=(template,state)=>zip(workbookParts(template,state));
 window.exportOrchardExcel=(template,state)=>{
