@@ -37,8 +37,15 @@ function workbookParts(template,state){
  });
  const xmlEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
  const sheet=(headers,rows)=>'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+[headers,...rows].map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" s="'+(i===0?1:0)+'" t="inlineStr"><is><t>'+xmlEscape(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';
- const schedules=Object.entries(state.batches||{}).sort().map(([id,row])=>[...id.split(':'),row.plan,row.harvest,row.cold,row.transfer,row.complete]);
- const extras=[['Harvest schedule',sheet(['Site','Cultivar','Expected harvest','Actual harvest','Cold-storage entry','Transfer to 20 C','Assessment completed'],schedules)],['Export details',sheet(['Item','Value'],[['Exported at',new Date().toISOString()],['Harvest season','2026'],['Pending browser uploads',(state.syncPending||[]).length],['Data','Latest saved counts and average weights. Blank means unrecorded; zero is recorded.'],['Watch uploads','Only counts acknowledged by the cloud can appear here. Check the watch sync status.']])]];
+ const plusDays=(date,days)=>{if(!date||!Number.isFinite(days))return '';const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
+ const protocol=window.ORCHARD_DATA?.protocol;
+ const schedules=Object.entries(state.batches||{}).sort().map(([id,row])=>{
+  const [site,code]=id.split(':'),weeks=protocol?.weeks[protocol?.cultivars[code]?.group];
+  const transferDue=plusDays(row.cold||row.harvest||row.plan,weeks*7);
+  const assessmentDue=plusDays(row.transfer||transferDue,protocol?.shelfDays);
+  return [site,code,row.plan,row.harvest,row.cold,transferDue,row.transfer,assessmentDue,row.complete];
+ });
+ const extras=[['Harvest schedule',sheet(['Site','Cultivar','Expected harvest','Actual harvest','Cold-storage entry','Planned move to 20 C','Actual move to 20 C','PSL assessment due','Assessment completed'],schedules)],['Export details',sheet(['Item','Value'],[['Exported at',new Date().toISOString()],['Harvest season','2026'],['Pending browser uploads',(state.syncPending||[]).length],['Data','Latest saved counts and average weights. Blank means unrecorded; zero is recorded.'],['Watch uploads','Only counts acknowledged by the cloud can appear here. Check the watch sync status.']])]];
  const update=(name,find,replacement)=>{const part=files.find(p=>p[0]===name);part[1]=encoder.encode(decoder.decode(part[1]).replace(find,replacement));};
  extras.forEach(([name,xml],index)=>{
   const id=index+4;

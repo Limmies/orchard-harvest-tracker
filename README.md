@@ -33,3 +33,9 @@ Stage colours: purple unharvested; blue cold storage; amber transfer due; rose s
 The Garmin app retains its chosen site and cultivar. Hold MENU to change either selection. Counts save offline first and are marked synced only after server acknowledgement. Weights and scheduling dates remain intact when watch counts arrive. The 2026 dataset is shared; raw accepted revisions remain in the backend audit history. Unsynced watch records are not visible on the website until uploaded.
 
 The new runtime files `sync-config.js`, `orchard-sync.js` and `vendor/supabase.js` must be published with the existing site assets. The vendored Supabase client is distributed with its MIT license; only public configuration is included. Never publish configured Garmin binaries or credentials.
+
+## Automatic harvest scheduling
+
+The first confirmed watch fruit count records the harvest date for its site and cultivar, using the original collection day in Africa/Johannesburg. Offline upload dates do not replace collection dates. Dates edited manually take priority. The Harvest view shows how many of the cultivar's trees have a recorded count.
+
+The calendar updates harvest events and protocol forecasts automatically: early cultivars 3 weeks of cold storage, late cultivars 7 weeks, then 7 days at 20°C. Actual cold-entry and transfer dates adjust the schedule. Physical moves and completed assessments are recorded explicitly when they happen. The Harvest schedule Excel sheet contains separate planned-transfer, actual-transfer, assessment-due and assessment-completed columns. Watch counts use three digits (0–999); existing older records remain compatible.
